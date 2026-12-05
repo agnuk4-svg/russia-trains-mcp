@@ -25,11 +25,16 @@ Returns top trains sorted by price:
   "trains": [{
     "train": "127Э", "departure": "16:20", "arrival": "04:50",
     "duration": "12 ч 30 м", "price_from_rub": 1886,
+    "buy_url": "https://tiketix.ru/poezda/kazan/moskva/?date=15.12.2026&utm_source=mcp&train=127%D0%AD",
     "cars": [{"car_no": 0, "class": "2С", "price_rub": 1886, "free_seats": 117}]
   }],
   "booking": {"buy_url": "https://tiketix.ru/poezda/kazan/moskva/?date=15.12.2026&utm_source=mcp"}
 }
 ```
+
+Each train's `buy_url` opens the booking page with **that train's seat map
+already expanded** (`&train=` deep link) — one click from the answer to
+choosing seats. The route-level `booking.buy_url` shows all trains.
 
 48 major Russian cities are supported; city names are matched in any case form («из Казани», «в Сочи»).
 
