@@ -24,7 +24,10 @@
           "description": "Travel date, YYYY-MM-DD. Optional; defaults to tomorrow on the server."
         }
       },
-      "required": ["from", "to"],
+      "required": [
+        "from",
+        "to"
+      ],
       "additionalProperties": false
     },
     "output": {
@@ -33,28 +36,62 @@
         "route": {
           "type": "object",
           "properties": {
-            "from": {"type": "string"},
-            "to": {"type": "string"},
-            "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
           },
-          "required": ["from", "to", "date"]
+          "required": [
+            "from",
+            "to",
+            "date"
+          ]
         },
-        "total_found": {"type": "integer", "minimum": 0},
+        "total_found": {
+          "type": "integer",
+          "minimum": 0
+        },
         "trains": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "train": {"type": "string", "description": "Train number, e.g. '127Э'"},
-              "departure": {"type": "string", "description": "Local departure time HH:MM"},
-              "arrival": {"type": "string", "description": "Local arrival time HH:MM"},
-              "duration": {"type": "string"},
-              "price_from_rub": {"type": ["number", "null"]},
+              "train": {
+                "type": "string",
+                "description": "Train number, e.g. '127Э'"
+              },
+              "departure": {
+                "type": "string",
+                "description": "Local departure time HH:MM"
+              },
+              "arrival": {
+                "type": "string",
+                "description": "Local arrival time HH:MM"
+              },
+              "duration": {
+                "type": "string"
+              },
+              "price_from_rub": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
               "stations": {
                 "type": "object",
                 "properties": {
-                  "from": {"type": "string"},
-                  "to": {"type": "string"}
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  }
                 }
               },
               "buy_url": {
@@ -67,30 +104,78 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "car_no": {"type": "integer"},
-                    "class": {"type": "string", "description": "Car class code, e.g. 2С/2К/3Б/1Э"},
-                    "price_rub": {"type": ["number", "null"]},
-                    "free_seats": {"type": ["integer", "null"]}
+                    "car_no": {
+                      "type": "integer"
+                    },
+                    "class": {
+                      "type": "string",
+                      "description": "Car class code, e.g. 2С/2К/3Б/1Э"
+                    },
+                    "price_rub": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "free_seats": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
                   },
-                  "required": ["car_no", "class", "price_rub", "free_seats"]
+                  "required": [
+                    "car_no",
+                    "class",
+                    "price_rub",
+                    "free_seats"
+                  ]
                 }
               }
             },
-            "required": ["train", "departure", "arrival", "duration", "price_from_rub", "buy_url", "cars"]
+            "required": [
+              "train",
+              "departure",
+              "arrival",
+              "duration",
+              "price_from_rub",
+              "buy_url",
+              "cars"
+            ]
           }
         },
         "booking": {
           "type": "object",
           "properties": {
-            "buy_url": {"type": "string", "format": "uri", "description": "Route-level booking link (all trains)."},
-            "note": {"type": "string"}
+            "buy_url": {
+              "type": "string",
+              "format": "uri",
+              "description": "Route-level booking link (all trains)."
+            },
+            "note": {
+              "type": "string"
+            }
           },
-          "required": ["buy_url"]
+          "required": [
+            "buy_url"
+          ]
         },
-        "error": {"type": "string", "description": "Present when the route/city could not be resolved."}
+        "error": {
+          "type": "string",
+          "description": "Present when the route/city could not be resolved."
+        }
       },
-      "required": ["route", "total_found", "trains", "booking"]
+      "required": [
+        "route",
+        "total_found",
+        "trains",
+        "booking"
+      ]
     }
   },
-  "required": ["tool", "input"]
+  "required": [
+    "tool",
+    "input"
+  ],
+  "$comment": "Hosted remote MCP endpoint: https://tiketix.ru/mcp (Streamable HTTP, no auth). Tool: search_trains."
 }
