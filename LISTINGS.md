@@ -49,7 +49,7 @@ curl -s -X POST https://tiketix.ru/mcp \
 ## Copy blocks
 
 ### Short description (≤140 chars)
-Search Russian railway (RZD) trains: schedule, prices, free seats + booking deep links. Remote MCP, no auth.
+Search Russian railway (RZD) trains: schedule, prices, free seats + booking deep links. Any city. Remote MCP, no auth.
 
 ### Medium description (catalog card)
 Live MCP server for Russian railways (RZD). Search trains between any two Russian cities by date and get real-time schedule, car classes, RUB prices, free-seat counts, and a per-train buy link that opens the exact train's seat map. Remote Streamable HTTP, free, no API key.
@@ -59,7 +59,7 @@ russia-trains is a live, read-only MCP server for Russian railway travel (RZD). 
 
 Every result includes a `buy_url` deep link that opens the booking page with that train's seat map already expanded, so an agent can take a user from "find me a train" to "pick a seat" in one step. Booking and payment happen on TiketiX (official RZD/UFS checkout); the server never handles payments or personal data.
 
-- 48 major Russian cities, Russian/slugs, case- and inflection-tolerant ("спб", "из Казани")
+- Any Russian city (Russian name or UFS slug), case- and inflection-tolerant ("спб", "из Казани")
 - Remote MCP (Streamable HTTP, JSON-RPC 2.0) at `https://tiketix.ru/mcp` — no install, no API key
 - Discovery: `https://tiketix.ru/.well-known/mcp.json`
 - Open-source client/schema: https://github.com/agnuk4-svg/russia-trains-mcp

@@ -12,8 +12,8 @@
 
 | arg | type | required | description |
 |-----|------|----------|-------------|
-| `from` | string | yes | departure city, Russian or slug (`Москва` / `moskva`, also «из Казани») |
-| `to` | string | yes | arrival city |
+| `from` | string | yes | departure city — Russian name or UFS slug (`Москва` / `moskva`, «из Казани») |
+| `to` | string | yes | arrival city — Russian name or UFS slug |
 | `date` | string | no | `YYYY-MM-DD` — defaults to tomorrow on the server |
 
 Returns trains sorted by price. Example response (`structuredContent`):
@@ -44,8 +44,7 @@ Each train's `buy_url` opens the booking page with **that train's seat map
 already expanded** (`&train=` deep link) — one click from the answer to
 choosing seats. The route-level `booking.buy_url` shows all trains.
 
-48 major Russian cities are supported; city names are matched case- and
-inflection-tolerantly («из Казани», «в Сочи», «спб»).
+Any Russian railway city is supported. Pass a Russian name (case/inflection tolerant: «из Казани», «в Сочи», «спб») or a UFS city slug (`moskva`, `sankt-peterburg`).
 
 ## Quick test (no client needed)
 

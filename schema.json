@@ -12,11 +12,11 @@
       "properties": {
         "from": {
           "type": "string",
-          "description": "Departure city in Russian or slug, e.g. 'Москва' or 'moskva'. Case/inflection tolerant ('из Казани')."
+          "description": "Departure city: Russian name or UFS slug, e.g. 'Москва' / 'moskva' / 'anapa'. Case/inflection tolerant ('из Казани'). Any Russian railway city."
         },
         "to": {
           "type": "string",
-          "description": "Arrival city in Russian or slug."
+          "description": "Arrival city: Russian name or UFS slug. Any Russian railway city."
         },
         "date": {
           "type": "string",
