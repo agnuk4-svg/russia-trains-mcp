@@ -2,7 +2,7 @@
 
 **Live remote MCP server** that lets AI agents search Russian trains: schedule, prices, car classes, free-seat counts — with booking links back to [TiketiX](https://tiketix.ru).
 
-- **MCP endpoint:** `https://tiketix.ru/mcp` (Streamable HTTP, no auth, no API key)
+- **MCP endpoint:** `https://tiketix.ru/mcp` (Streamable HTTP, JSON-RPC, no auth, no API key)
 - **Discovery manifest:** `https://tiketix.ru/.well-known/mcp.json`
 - **Data:** real-time RZD schedule & tariffs via the official UFS partner API
 
@@ -10,25 +10,33 @@
 
 ### `search_trains`
 
-| arg | type | description |
-|-----|------|-------------|
-| `from` | string | departure city, Russian or slug (`Москва` / `moskva`) |
-| `to` | string | arrival city |
-| `date` | string | `YYYY-MM-DD`, optional — defaults to tomorrow |
+| arg | type | required | description |
+|-----|------|----------|-------------|
+| `from` | string | yes | departure city, Russian or slug (`Москва` / `moskva`, also «из Казани») |
+| `to` | string | yes | arrival city |
+| `date` | string | no | `YYYY-MM-DD` — defaults to tomorrow on the server |
 
-Returns top trains sorted by price:
+Returns trains sorted by price. Example response (`structuredContent`):
 
 ```json
 {
-  "route": {"from": "Казань", "to": "Москва", "date": "2026-12-15"},
-  "total_found": 9,
+  "route": {"from": "Санкт-Петербург", "to": "Сочи", "date": "2026-12-21"},
+  "total_found": 2,
   "trains": [{
-    "train": "127Э", "departure": "16:20", "arrival": "04:50",
-    "duration": "12 ч 30 м", "price_from_rub": 1886,
-    "buy_url": "https://tiketix.ru/poezda/kazan/moskva/?date=15.12.2026&utm_source=mcp&train=127%D0%AD",
-    "cars": [{"car_no": 0, "class": "2С", "price_rub": 1886, "free_seats": 117}]
+    "train": "099А",
+    "departure": "16:31",
+    "arrival": "20:21",
+    "duration": "2 д 03 ч 50 м",
+    "price_from_rub": 5049,
+    "buy_url": "https://tiketix.ru/poezda/sankt-peterburg/sochi/?date=21.12.2026&utm_source=mcp&train=099%D0%90",
+    "cars": [
+      {"car_no": 0, "class": "2С", "price_rub": 5049, "free_seats": 49}
+    ]
   }],
-  "booking": {"buy_url": "https://tiketix.ru/poezda/kazan/moskva/?date=15.12.2026&utm_source=mcp"}
+  "booking": {
+    "buy_url": "https://tiketix.ru/poezda/sankt-peterburg/sochi/?date=21.12.2026&utm_source=mcp",
+    "note": "Show buy_url to the user. Booking and payment are completed by the user on the TiketiX website."
+  }
 }
 ```
 
@@ -36,16 +44,36 @@ Each train's `buy_url` opens the booking page with **that train's seat map
 already expanded** (`&train=` deep link) — one click from the answer to
 choosing seats. The route-level `booking.buy_url` shows all trains.
 
-48 major Russian cities are supported; city names are matched in any case form («из Казани», «в Сочи»).
+48 major Russian cities are supported; city names are matched case- and
+inflection-tolerantly («из Казани», «в Сочи», «спб»).
 
 ## Quick test (no client needed)
 
 ```bash
-curl -X POST https://tiketix.ru/mcp \
+curl -s -X POST https://tiketix.ru/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
         "name":"search_trains",
-        "arguments":{"from":"казань","to":"москва","date":"2026-12-15"}}}'
+        "arguments":{"from":"санкт-петербург","to":"сочи","date":"2026-12-21"}}}'
+```
+
+List tools:
+
+```bash
+curl -s -X POST https://tiketix.ru/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+```
+
+## Local test client (no MCP SDK)
+
+`client_test.py` runs the full MCP handshake (`initialize` → `tools/list` → `tools/call`) using only Python stdlib:
+
+```bash
+python3 client_test.py "санкт-петербург" "сочи" 2026-12-21
+python3 client_test.py --from спб --to сочи --date 2026-12-21
+python3 client_test.py --from москва --to казань --json          # raw structured JSON
+python3 client_test.py --help
 ```
 
 ## Connect your agent
@@ -60,24 +88,42 @@ curl -X POST https://tiketix.ru/mcp \
 }
 ```
 
+### OpenCode (`opencode.jsonc`)
+
+```jsonc
+{
+  "mcp": {
+    "russia-trains": {
+      "type": "remote",
+      "url": "https://tiketix.ru/mcp"
+    }
+  }
+}
+```
+
 ### Python (official `mcp` SDK)
 
 ```python
+import asyncio
 from mcp.client.streamable_http import streamablehttp_client
 from mcp import ClientSession
 
-async with streamablehttp_client("https://tiketix.ru/mcp") as (r, w, _):
-    async with ClientSession(r, w) as s:
-        await s.initialize()
-        res = await s.call_tool("search_trains",
-                                {"from": "спб", "to": "сочи"})
-        print(res.structuredContent)
+async def main():
+    async with streamablehttp_client("https://tiketix.ru/mcp") as (r, w, _):
+        async with ClientSession(r, w) as s:
+            await s.initialize()
+            res = await s.call_tool(
+                "search_trains",
+                {"from": "спб", "to": "сочи", "date": "2026-12-21"},
+            )
+            print(res.structuredContent)
+
+asyncio.run(main())
 ```
 
 ### LangChain / OpenAI function-calling
 
-The tool JSON-schema from `tools/list` can be pasted directly into
-`functions=[...]` — see `schema.json` in this repo.
+Use the tool definition from `tools/list` (or the schema in `schema.json`) as a function/tool spec. The server returns both human-readable `content` and machine-readable `structuredContent`.
 
 ## Booking model
 
@@ -92,8 +138,13 @@ credentials, and the user keeps full control of the purchase.
 - train results are cached 90 s server-side
 - please send a real `clientInfo.name` in `initialize` so we can debug together
 
+## Files in this repo
+
+- `client_test.py` — stdlib-only smoke/client script (positional args or `--from/--to/--date/--json`)
+- `schema.json` — JSON Schema for the `search_trains` input/output
+- `LICENSE` — MIT (code/examples in this repo)
+
 ## License
 
 Client examples and schemas in this repo: MIT.
-The hosted service is operated by TiketiX; terms of use apply to
-`tiketix.ru`.
+The hosted service is operated by TiketiX; terms of use apply to `tiketix.ru`.

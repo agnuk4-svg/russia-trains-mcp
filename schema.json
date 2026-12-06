@@ -1,34 +1,96 @@
 {
-    "jsonrpc": "2.0",
-    "id": 2,
-    "result": {
-        "tools": [
-            {
-                "name": "search_trains",
-                "title": "Search Russian trains",
-                "description": "Search trains on Russian railways between two cities for one date. Returns train numbers, departure/arrival times, duration, car classes with prices in RUB and free-seat counts, sorted by price. Each result has a buy_url to open for booking.",
-                "inputSchema": {
-                    "type": "object",
-                    "properties": {
-                        "from": {
-                            "type": "string",
-                            "description": "Departure city in Russian or slug, e.g. '\u041c\u043e\u0441\u043a\u0432\u0430' or 'moskva'"
-                        },
-                        "to": {
-                            "type": "string",
-                            "description": "Arrival city in Russian or slug"
-                        },
-                        "date": {
-                            "type": "string",
-                            "description": "Travel date, YYYY-MM-DD. Omit for tomorrow."
-                        }
-                    },
-                    "required": [
-                        "from",
-                        "to"
-                    ]
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "russia-trains MCP tool: search_trains",
+  "description": "Input/output schema for the search_trains tool exposed by https://tiketix.ru/mcp",
+  "type": "object",
+  "properties": {
+    "tool": {
+      "const": "search_trains"
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "Departure city in Russian or slug, e.g. 'Москва' or 'moskva'. Case/inflection tolerant ('из Казани')."
+        },
+        "to": {
+          "type": "string",
+          "description": "Arrival city in Russian or slug."
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Travel date, YYYY-MM-DD. Optional; defaults to tomorrow on the server."
+        }
+      },
+      "required": ["from", "to"],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "route": {
+          "type": "object",
+          "properties": {
+            "from": {"type": "string"},
+            "to": {"type": "string"},
+            "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}
+          },
+          "required": ["from", "to", "date"]
+        },
+        "total_found": {"type": "integer", "minimum": 0},
+        "trains": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "train": {"type": "string", "description": "Train number, e.g. '127Э'"},
+              "departure": {"type": "string", "description": "Local departure time HH:MM"},
+              "arrival": {"type": "string", "description": "Local arrival time HH:MM"},
+              "duration": {"type": "string"},
+              "price_from_rub": {"type": ["number", "null"]},
+              "stations": {
+                "type": "object",
+                "properties": {
+                  "from": {"type": "string"},
+                  "to": {"type": "string"}
                 }
-            }
-        ]
+              },
+              "buy_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "Deep link to booking page with this train's seat map expanded (train=...). Show this to the user."
+              },
+              "cars": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "car_no": {"type": "integer"},
+                    "class": {"type": "string", "description": "Car class code, e.g. 2С/2К/3Б/1Э"},
+                    "price_rub": {"type": ["number", "null"]},
+                    "free_seats": {"type": ["integer", "null"]}
+                  },
+                  "required": ["car_no", "class", "price_rub", "free_seats"]
+                }
+              }
+            },
+            "required": ["train", "departure", "arrival", "duration", "price_from_rub", "buy_url", "cars"]
+          }
+        },
+        "booking": {
+          "type": "object",
+          "properties": {
+            "buy_url": {"type": "string", "format": "uri", "description": "Route-level booking link (all trains)."},
+            "note": {"type": "string"}
+          },
+          "required": ["buy_url"]
+        },
+        "error": {"type": "string", "description": "Present when the route/city could not be resolved."}
+      },
+      "required": ["route", "total_found", "trains", "booking"]
     }
+  },
+  "required": ["tool", "input"]
 }
