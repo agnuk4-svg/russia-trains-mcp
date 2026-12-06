@@ -8,6 +8,10 @@
 
 ## Tools
 
+1. `search_trains` — расписание/цены/свободные места + `buy_url`
+2. `get_car_scheme` — схема вагонов одного поезда (номера свободных/нижних мест)
+
+
 ### `search_trains`
 
 | arg | type | required | description |
