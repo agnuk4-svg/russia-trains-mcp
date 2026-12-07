@@ -3,7 +3,8 @@
 **Live remote MCP server** that lets AI agents search Russian trains: schedule, prices, car classes, free-seat counts — with booking links back to [TiketiX](https://tiketix.ru).
 
 - **MCP endpoint:** `https://tiketix.ru/mcp` (Streamable HTTP, JSON-RPC, no auth, no API key)
-- **Discovery manifest:** `https://tiketix.ru/.well-known/mcp.json`
+- **Discovery manifest:** `https://tiketix.ru/.well-known/mcp/server.json` (MCP server-discovery spec) and `https://tiketix.ru/.well-known/mcp.json` (legacy form)
+- **HTML hint:** every page on tiketix.ru carries `<link rel="mcp-server" href="https://tiketix.ru/.well-known/mcp/server.json">`
 - **Data:** real-time RZD schedule & tariffs via the official UFS partner API
 
 ## Tools
