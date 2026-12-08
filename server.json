@@ -2,13 +2,13 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ru.tiketix/russia-trains",
   "title": "Russia Trains (RZD) — search & prices",
-  "description": "Search Russian railway trains: schedule, prices, free seats, car schemes + booking links.",
+  "description": "Search Russian railway trains in any language: schedule, prices, free seats, car schemes.",
   "websiteUrl": "https://tiketix.ru",
   "repository": {
     "url": "https://github.com/agnuk4-svg/russia-trains-mcp",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "remotes": [
     {
       "type": "streamable-http",
