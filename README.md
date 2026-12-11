@@ -1,6 +1,6 @@
 # russia-trains — MCP server for Russian railway tickets
 
-**Live remote MCP server** that lets AI agents search Russian trains: schedule, prices, car classes, free-seat counts — with booking links back to [TiketiX](https://tiketix.ru).
+**Live remote MCP server** that lets AI agents search Russian trains and **buy real tickets**: schedule, prices, car classes, free-seat counts, seat maps — booking and payment (card + SBP QR) end-to-end via [TiketiX](https://tiketix.ru) and the official RZD/UFS partner rails.
 
 - **MCP endpoint:** `https://tiketix.ru/mcp` (Streamable HTTP, JSON-RPC, no auth, no API key)
 - **Discovery manifest:** `https://tiketix.ru/.well-known/mcp/server.json` (MCP server-discovery spec) and `https://tiketix.ru/.well-known/mcp.json` (legacy form)
@@ -11,6 +11,8 @@
 
 1. `search_trains` — расписание/цены/свободные места + `buy_url`
 2. `get_car_scheme` — схема вагонов одного поезда (номера свободных/нижних мест)
+3. `book_train` — **реальное бронирование**: резервирует места, возвращает `order_id`, сумму, `payment_url` и QR СБП (ASCII) прямо в ответе
+4. `check_order` — статус оплаты заказа, маршрут; `action=cancel` — отмена брони; `qr=true` — свежий QR СБП
 
 
 ### `search_trains`
@@ -49,7 +51,49 @@ Each train's `buy_url` opens the booking page with **that train's seat map
 already expanded** (`&train=` deep link) — one click from the answer to
 choosing seats. The route-level `booking.buy_url` shows all trains.
 
-Any Russian railway city is supported. Pass a Russian name (case/inflection tolerant: «из Казани», «в Сочи», «спб») or a UFS city slug (`moskva`, `sankt-peterburg`).
+Any Russian railway city is supported. Pass a Russian name (case/inflection tolerant: «из Казани», «в Сочи», «спб») or a UFS city slug (`moskva`, `sankt-peterburg`). City names are accepted in many languages: English (Moscow), German (Moskau), French (Moscou), Spanish/Portuguese (Moscova), Turkish (Moskova), Japanese (モスクワ), Chinese (莫斯科), Korean (모스크바), Russian.
+
+### `book_train`
+
+| arg | type | required | description |
+|-----|------|----------|-------------|
+| `from` / `to` | string | yes | cities, same as `search_trains` |
+| `train` | string | yes | train number from `search_trains`, e.g. `057М` |
+| `date` | string | no | `YYYY-MM-DD` |
+| `car_number` | integer | yes | carriage from `get_car_scheme` |
+| `place_numbers` | string[] | yes | seats to reserve, e.g. `["11","12"]` |
+| `passengers` | object[] | yes | 1:1 with places: name, `gender`, `birthday`, `doc_type` (`rf_passport`), `doc_number` |
+| `contact` | object | yes | `{phone: "+7…", email}` |
+
+Returns a **real reservation**: `order_id`, `amount_rub`, `payment_url`, and the SBP payment QR as block-character ASCII art (`sbp_qr_ascii`, server-verified) plus the direct NSPK link (`sbp_url`). Show the payment link and QR to the user immediately — seats are held ~15 minutes.
+
+Example `structuredContent` (abridged):
+
+```json
+{
+  "order_id": "93875490",
+  "amount_rub": 1646.9,
+  "payment_url": "https://tiketix.ru/pay/?orderId=93875490&h=…",
+  "sbp_url": "https://qr.nspk.ru/BD20107PJLCDVG018PIARL2J41BVL01M",
+  "sbp_qr_ascii": "█▀▀▀▀▀█ ▄ ▀▀▄█   ▀██▄▀▄   █▀▀▀▀▀█\n…",
+  "reservation_expires_note": "Seats are held briefly; pay promptly via payment_url."
+}
+```
+
+### `check_order`
+
+| arg | type | required | description |
+|-----|------|----------|-------------|
+| `order_id` | string | yes | from `book_train` |
+| `last_name` | string | yes | last name of the first passenger |
+| `action` | string | no | `status` (default) or `cancel` (releases the hold — only on explicit user request) |
+| `qr` | boolean | no | `status` only: register a fresh SBP payment and return `sbp_qr_ascii` + `sbp_url` |
+
+Returns `paid: true/false`, status codes and `payment_url`.
+
+## Payment
+
+The payment page (`payment_url`) is the native RZD/UFS checkout: **bank card** (PayOnline cashier) and **SBP** — the FPS QR is rendered right on the page, and the same QR is returned in the `book_train` / `check_order` response as ASCII art so chat bots can display it inline. Card data never passes through this server; the agent never needs payment credentials.
 
 ## Quick test (no client needed)
 
@@ -131,10 +175,12 @@ Use the tool definition from `tools/list` (or the schema in `schema.json`) as a 
 
 ## Booking model
 
-This server is a **search front-end**. The agent finds trains and shows
-`buy_url` to the user; booking and payment happen on the TiketiX website
-through the official RZD/UFS checkout. The agent never needs payment
-credentials, and the user keeps full control of the purchase.
+The agent drives the whole funnel: `search_trains` → `get_car_scheme` (pick a
+car and free seats) → confirm passenger details with the user → `book_train`
+(real seat hold + payment link + SBP QR in the reply) → the user pays on the
+TiketiX payment page (card or SBP) → `check_order` shows the status. The
+payment itself is the official RZD/UFS checkout; the agent never handles card
+data, and the user keeps full control of the purchase.
 
 ## Limits & etiquette
 
@@ -145,7 +191,8 @@ credentials, and the user keeps full control of the purchase.
 ## Files in this repo
 
 - `client_test.py` — stdlib-only smoke/client script (positional args or `--from/--to/--date/--json`)
-- `schema.json` — JSON Schema for the `search_trains` input/output
+- `schema.json` — JSON Schema for all four tools (inputs + booking output)
+- `server.json` — registry manifest (`npx @modelcontextprotocol/server-mcp-publisher`)
 - `LICENSE` — MIT (code/examples in this repo)
 
 ## License

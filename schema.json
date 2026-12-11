@@ -177,9 +177,9 @@
     "tool",
     "input"
   ],
-  "$comment": "Hosted remote MCP endpoint: https://tiketix.ru/mcp (Streamable HTTP, no auth). Tool: search_trains."
+  "$comment": "Hosted remote MCP endpoint: https://tiketix.ru/mcp (Streamable HTTP, no auth). Tools: search_trains, get_car_scheme, book_train, check_order."
 ,
-  "tools": ["search_trains", "get_car_scheme"],
+  "tools": ["search_trains", "get_car_scheme", "book_train", "check_order"],
   "get_car_scheme": {
     "description": "Carriage layout for one train: cars, class, price, free seat counts, free place numbers, lower berths.",
     "input": {
@@ -191,6 +191,76 @@
         "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "YYYY-MM-DD, optional (defaults to tomorrow)"}
       },
       "required": ["from", "to", "train"],
+      "additionalProperties": false
+    }
+  },
+  "book_train": {
+    "description": "Create a REAL booking: reserve specific seats for named passengers. Returns order_id, total amount, payment_url, and an SBP QR code as ASCII art (sbp_qr_ascii) plus sbp_url — show both to the user right after booking. Payment happens on the TiketiX payment page (card via PayOnline, SBP via QR); the tool never touches card data. Call only after the user explicitly confirmed names, documents, contacts and price. Seats are held for a limited time (~15 min).",
+    "input": {
+      "type": "object",
+      "properties": {
+        "from": {"type": "string", "description": "Departure city (Russian name or slug)"},
+        "to": {"type": "string", "description": "Arrival city (Russian name or slug)"},
+        "train": {"type": "string", "description": "Train number, e.g. '130Х'"},
+        "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "YYYY-MM-DD (as in search_trains result)"},
+        "car_number": {"type": "integer", "description": "Carriage number from get_car_scheme"},
+        "place_numbers": {"type": "array", "items": {"type": "string"}, "description": "Seat numbers to reserve, e.g. ['11','12']"},
+        "passengers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "last_name": {"type": "string"},
+              "first_name": {"type": "string"},
+              "middle_name": {"type": "string"},
+              "gender": {"type": "string", "enum": ["m", "f"]},
+              "birthday": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+              "doc_type": {"type": "string", "description": "e.g. 'rf_passport'"},
+              "doc_number": {"type": "string", "description": "series+digits without spaces"}
+            },
+            "required": ["last_name", "first_name", "gender", "birthday", "doc_type", "doc_number"]
+          },
+          "description": "One entry per place, same order as place_numbers"
+        },
+        "contact": {
+          "type": "object",
+          "properties": {
+            "phone": {"type": "string", "description": "+7..."},
+            "email": {"type": "string", "format": "email"}
+          },
+          "required": ["phone", "email"]
+        }
+      },
+      "required": ["from", "to", "train", "car_number", "place_numbers", "passengers", "contact"],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "order_id": {"type": "string"},
+        "amount_rub": {"type": "number"},
+        "payment_url": {"type": "string", "description": "TiketiX payment page: card (PayOnline) or SBP QR. Show to the user."},
+        "sbp_url": {"type": "string", "description": "Direct NSPK SBP payment link"},
+        "sbp_qr_ascii": {"type": ["string", "null"], "description": "SBP QR in block-character ASCII art (█ ▀ ▄). Show AS-IS in a code block; server-verified against sbp_url."},
+        "train": {"type": "string"},
+        "date": {"type": "string"},
+        "car": {"type": "integer"},
+        "places": {"type": "array", "items": {"type": "string"}},
+        "reservation_expires_note": {"type": "string"}
+      }
+    }
+  },
+  "check_order": {
+    "description": "Check or cancel an order by order_id + last_name of the first passenger. action=status (default): payment status (paid / awaiting payment), itinerary and payment_url. action=cancel: releases the reservation — only on explicit user request. qr=true (status only): additionally registers an SBP payment and returns sbp_qr_ascii + sbp_url for showing in chat.",
+    "input": {
+      "type": "object",
+      "properties": {
+        "order_id": {"type": "string"},
+        "last_name": {"type": "string", "description": "Last name used at booking"},
+        "action": {"type": "string", "enum": ["status", "cancel"]},
+        "qr": {"type": "boolean", "description": "status only: also register an SBP payment and return its QR (ASCII) + nspk link for showing in chat"}
+      },
+      "required": ["order_id", "last_name"],
       "additionalProperties": false
     }
   }
