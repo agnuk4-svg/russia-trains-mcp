@@ -13,6 +13,7 @@
 2. `get_car_scheme` — схема вагонов одного поезда (номера свободных/нижних мест)
 3. `book_train` — **реальное бронирование**: резервирует места, возвращает `order_id`, сумму, `payment_url` и QR СБП (ASCII) прямо в ответе
 4. `check_order` — статус оплаты, маршрут, PDF-билеты после оплаты; `action=cancel` — отмена брони; `qr=true` — свежий QR СБП; `action=refund_info`/`refund` — возврат оплаченного билета
+5. `order_extras` — микрокабинет: `info` (бланки + чеки PDF), `electronic_registration` on/off (посадка по паспорту), `baby_add`/`baby_cancel` (ребёнок до 5 лет без места, бесплатно)
 
 
 ### `search_trains`
@@ -104,6 +105,24 @@ Two-step, mirrors the official UFS micro-cabinet flow (order access = booking nu
 ## Payment
 
 The payment page (`payment_url`) is the native RZD/UFS checkout: **bank card** (PayOnline cashier) and **SBP** — the FPS QR is rendered right on the page, and the same QR is returned in the `book_train` / `check_order` response as ASCII art so chat bots can display it inline. Card data never passes through this server; the agent never needs payment credentials.
+
+## `order_extras`
+
+Micro-cabinet actions for an existing order (access key = `order_id` + `last_name`, booking number taken from our journal automatically):
+
+| arg | type | required | description |
+|-----|------|----------|-------------|
+| `order_id` | string | yes | from `book_train` |
+| `last_name` | string | yes | last name of the first passenger |
+| `action` | string | yes | `info`, `electronic_registration`, `baby_add`, `baby_cancel` |
+| `enabled` | boolean | for electronic_registration | `true` — register, `false` — cancel e-registration |
+| `blank_id` | any | no | ticket blank (from `info`); e-registration without it applies to all tickets |
+| `baby` | object | for baby_add | `first_name`, `last_name`, `birthday` (YYYY-MM-DD), `gender` (M/F), `document_type` (2 = birth certificate), `document_number` |
+| `transaction_id` | any | for baby_cancel | from `baby_add` response |
+
+- **info** — ticket blanks with their e-registration state + finance receipt PDF links (purchase/service charge).
+- **electronic_registration** — with it passengers board with a passport only, no paper ticket at the cashier. Deadline ≈ 24 h before departure.
+- **baby_add / baby_cancel** — child under 5 travelling without a seat, free; can be added until the train departs from the boarding station.
 
 ## Quick test (no client needed)
 
