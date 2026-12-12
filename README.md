@@ -12,7 +12,7 @@
 1. `search_trains` — расписание/цены/свободные места + `buy_url`
 2. `get_car_scheme` — схема вагонов одного поезда (номера свободных/нижних мест)
 3. `book_train` — **реальное бронирование**: резервирует места, возвращает `order_id`, сумму, `payment_url` и QR СБП (ASCII) прямо в ответе
-4. `check_order` — статус оплаты заказа, маршрут; `action=cancel` — отмена брони; `qr=true` — свежий QR СБП
+4. `check_order` — статус оплаты, маршрут, PDF-билеты после оплаты; `action=cancel` — отмена брони; `qr=true` — свежий QR СБП; `action=refund_info`/`refund` — возврат оплаченного билета
 
 
 ### `search_trains`
@@ -86,10 +86,20 @@ Example `structuredContent` (abridged):
 |-----|------|----------|-------------|
 | `order_id` | string | yes | from `book_train` |
 | `last_name` | string | yes | last name of the first passenger |
-| `action` | string | no | `status` (default) or `cancel` (releases the hold — only on explicit user request) |
+| `action` | string | no | `status` (default), `cancel` (releases the hold — only on explicit user request), `refund_info` / `refund` (see Refund below) |
 | `qr` | boolean | no | `status` only: register a fresh SBP payment and return `sbp_qr_ascii` + `sbp_url` |
+| `document_number` | string | no | `refund_info`/`refund`: passport number of the passenger |
+| `blank_ids` | array | no | `refund_info`/`refund`: specific tickets for a partial refund |
+| `reservation_number` | string | no | `refund_info`/`refund`: booking number from the ticket (taken from journal automatically) |
 
-Returns `paid: true/false`, status codes and `payment_url`.
+Returns `paid: true/false`, status codes and `payment_url`. When `paid: true`, the response also contains `tickets` — route-receipt PDF links; the agent must present them to the user in chat.
+
+## Refund (возврат оплаченного билета)
+
+Two-step, mirrors the official UFS micro-cabinet flow (order access = booking number + last name, no password):
+
+1. `check_order(action="refund_info", document_number="<passport>")` → shows whether the tariff is refundable and the exact amount. Non-refundable tariffs and document mismatch return an error here.
+2. After the user explicitly confirms the amount, `check_order(action="refund", document_number="…")` executes the refund. Money goes back to the payment card per the bank's rules (usually 3–30 days); a confirmation email is sent by UFS.
 
 ## Payment
 
