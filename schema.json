@@ -281,6 +281,15 @@
               "doc_number": {
                 "type": "string",
                 "description": "series+digits without spaces"
+              },
+              "tariff": {
+                "type": "string",
+                "enum": [
+                  "adult",
+                  "child",
+                  "baby"
+                ],
+                "description": "child = under 10 with a seat (child fare); baby = infant WITHOUT a seat — not billed in book_train: book the adults' seats and add the child after payment via order_extras baby_add (free, until departure)"
               }
             },
             "required": [

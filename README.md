@@ -63,8 +63,10 @@ Any Russian railway city is supported. Pass a Russian name (case/inflection tole
 | `date` | string | no | `YYYY-MM-DD` |
 | `car_number` | integer | yes | carriage from `get_car_scheme` |
 | `place_numbers` | string[] | yes | seats to reserve, e.g. `["11","12"]` |
-| `passengers` | object[] | yes | 1:1 with places: name, `gender`, `birthday`, `doc_type` (`rf_passport`), `doc_number` |
+| `passengers` | object[] | yes | 1:1 with places: name, `gender`, `birthday`, `doc_type` (`rf_passport`), `doc_number`, optional `tariff` (`adult`/`child`/`baby`) |
 | `contact` | object | yes | `{phone: "+7…", email}` |
+
+Multi-passenger bookings work: pass several `place_numbers` + one passenger object per seat (children get `tariff: "child"` and the child fare). A `tariff: "baby"` infant travels **without a seat**: it is not billed in `book_train` — the response carries `infants_without_seat_note`, and after payment the agent adds the child for free via `order_extras action=baby_add` (possible until the train departs from the boarding station).
 
 Returns a **real reservation**: `order_id`, `amount_rub`, `payment_url`, and the SBP payment QR as block-character ASCII art (`sbp_qr_ascii`, server-verified) plus the direct NSPK link (`sbp_url`). Show the payment link and QR to the user immediately — seats are held ~15 minutes.
 
