@@ -94,6 +94,15 @@ Travel / Transportation (secondary: Search)
 - **Config needed from user:** none.
 - If Smithery asks for a local/server package config: this is a *hosted remote* server (no npx/docker package) — list it as a remote URL endpoint.
 
+### LIVE full booking (updated 2026-12-14) — use in ALL listings
+The server is no longer read-only. Five tools, full purchase loop verified end-to-end
+(real payment + refund): `search_trains`, `get_car_scheme`, `book_train` (real RZD
+reservation + card/SBP payment link & QR in chat), `check_order` (status + ticket PDFs
+after payment, cancel, refunds), `order_extras` (micro-cabinet: e-registration, child
+under 10 without seat, receipts). Use this one-liner:
+"Book Russian trains in chat: search, real seats, pay by card/SBP, tickets as PDF —
+refund too. Remote MCP, no auth."
+
 ### PulseMCP (https://www.pulsemcp.com/submit)
 - **Status (checked 2026-12-06): new server submissions and listing changes are PAUSED** while they rework ingestion. Re-submit when the banner is lifted.
 - When open, use: name `russia-trains (TiketiX)`, URL `https://tiketix.ru/mcp`, repo `https://github.com/agnuk4-svg/russia-trains-mcp`, category Travel/Transportation, short description, and the curl verification.
