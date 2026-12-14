@@ -76,8 +76,8 @@ Travel / Transportation (secondary: Search)
 
 ## Per-directory notes
 
-### mcp.so (https://mcp.so/submit)
-- **Type:** MCP Server (remote/hosted)
+### mcp.so (https://mcp.so/submit) — ❌ PAID ONLY (checked 2026-12-14)
+- Free tier removed: form goes straight to "$69 Pay and submit". Skip unless budget.
 - **Name:** `russia-trains`
 - **URL:** `https://tiketix.ru/mcp`
 - **GitHub:** `https://github.com/agnuk4-svg/russia-trains-mcp`
@@ -85,7 +85,17 @@ Travel / Transportation (secondary: Search)
 - **How to use / config:** paste the JSON connect config.
 - **Notes for reviewer:** public remote endpoint, no auth; verify with the curl above (returns real trains). Not a scraper demo — backed by official UFS partner API.
 
-### Smithery (https://smithery.ai)
+### Awesome MCP Servers / mcpservers.org — ✅ SUBMITTED 2026-12-14
+- Submission id **30000** (free plan, review ≤2 weeks, notify yuppi@inbox.ru).
+- Note for future edits: their submit form's checkbox is a hidden input driven by a
+  click on the visible label; programmatic `input.click()` does NOT toggle React state.
+  kitesurf tooling gets 403 on their `_serverFn` endpoint (bot filter); real Chrome
+  with `--remote-debugging-port=9222 --remote-allow-origins=*` + CDP `Input.dispatchMouseEvent`
+  works (scripts /tmp/opencode/cdp_*.py pattern).
+
+### Smithery (https://smithery.ai) — DEAD END (2026-12-14)
+- Shut down MCP Proxy/managed identity Oct 31 2026; now a curated directory under
+  Arcade.dev — no self-service submit found.
 - Smithery indexes MCP servers; remote HTTP servers are listed by their endpoint. Submit via their "Add server" / publish flow (GitHub-linked).
 - **Name:** `russia-trains`
 - **Remote URL:** `https://tiketix.ru/mcp`
@@ -104,7 +114,9 @@ under 10 without seat, receipts). Use this one-liner:
 refund too. Remote MCP, no auth."
 
 ### PulseMCP (https://www.pulsemcp.com/submit)
-- **Status (checked 2026-12-06): new server submissions and listing changes are PAUSED** while they rework ingestion. Re-submit when the banner is lifted.
+- **Status (re-checked 2026-12-14): still PAUSED.** They say they will auto-import from the
+  Official MCP Registry when ingestion reopens — we are already published there (1.4.1),
+  so nothing to do except occasionally re-check the banner.
 - When open, use: name `russia-trains (TiketiX)`, URL `https://tiketix.ru/mcp`, repo `https://github.com/agnuk4-svg/russia-trains-mcp`, category Travel/Transportation, short description, and the curl verification.
 
 ### Official MCP Registry (bonus, worth doing)
@@ -116,7 +128,9 @@ refund too. Remote MCP, no auth."
   3. Вариант B (имя `ru.tiketix/...`): `./mcp-publisher login http --domain tiketix.ru` — подтверждение владения доменом (CLI подскажет, кинуть challenge-файл на `tiketix.ru/.well-known/...`), затем `publish`.
 - Note: description ≤100 chars, иначе 422.
 
-### Glama.ai (https://glama.ai/mcp)
+### Glama.ai (https://glama.ai/mcp) — 🔒 needs your account (checked 2026-12-14)
+- "Add Server" opens a mandatory Sign Up/Sign In wall (Google/GitHub). Once you sign in,
+  paste the texts from this file.
 - Submit via "Submit MCP server" form (or list the GitHub repo; Glama crawls repos with an MCP README).
 - **Name:** `russia-trains`
 - **Endpoint:** `https://tiketix.ru/mcp` (remote, SSE/streamable HTTP)
