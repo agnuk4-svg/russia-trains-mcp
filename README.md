@@ -6,6 +6,16 @@
 - **Discovery manifest:** `https://tiketix.ru/.well-known/mcp/server.json` (MCP server-discovery spec) and `https://tiketix.ru/.well-known/mcp.json` (legacy form)
 - **HTML hint:** every page on tiketix.ru carries `<link rel="mcp-server" href="https://tiketix.ru/.well-known/mcp/server.json">`
 - **Data:** real-time RZD schedule & tariffs via the official UFS partner API
+- **Official MCP Registry:** [`ru.tiketix/russia-trains`](https://registry.modelcontextprotocol.io/v0/servers?search=tiketix) (registry entry `1.4.1`, domain-verified)
+- **Try it online:** [MCP Inspector against our endpoint](https://glama.ai/mcp/inspector) — paste `https://tiketix.ru/mcp`, no install. Glama connector listing: *coming soon*
+
+### Where to find us
+
+| Directory | Status |
+|---|---|
+| Official MCP Registry (`registry.modelcontextprotocol.io`, feeds GitHub MCP Registry) | ✅ live, `ru.tiketix/russia-trains` |
+| [mcpservers.org](https://mcpservers.org) | submitted, under review |
+| [Glama](https://glama.ai/mcp/connectors) | connector listing in progress — badge will appear here |
 
 ## Tools
 
