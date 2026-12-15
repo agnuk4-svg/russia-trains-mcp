@@ -14,8 +14,14 @@
 | Directory | Status |
 |---|---|
 | Official MCP Registry (`registry.modelcontextprotocol.io`, feeds GitHub MCP Registry) | ✅ live, `ru.tiketix/russia-trains` |
+| [Glama connector](https://glama.ai/mcp/connectors/ru.tiketix/russia-trains) | ✅ live & ownership-verified |
 | [mcpservers.org](https://mcpservers.org) | submitted, under review |
-| [Glama](https://glama.ai/mcp/connectors) | connector listing in progress — badge will appear here |
+
+### Try before you install
+
+[![Russia Trains MCP connector](https://glama.ai/mcp/connectors/ru.tiketix/russia-trains/badges/score.svg)](https://glama.ai/mcp/connectors/ru.tiketix/russia-trains)
+
+Open our [Glama connector listing](https://glama.ai/mcp/connectors/ru.tiketix/russia-trains) to browse all five tools, check the independent quality score and endpoint health, and **test the server online with [MCP Inspector](https://glama.ai/mcp/inspector)** — paste `https://tiketix.ru/mcp`, no install, no auth.
 
 ## Tools
 
