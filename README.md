@@ -173,6 +173,19 @@ python3 client_test.py --help
 
 ## Connect your agent
 
+Standard server configuration (Streamable HTTP — works with ModelScope, Claude, ChatGPT and any MCP client):
+
+```json
+{
+  "mcpServers": {
+    "russia-trains": {
+      "type": "streamable_http",
+      "url": "https://tiketix.ru/mcp"
+    }
+  }
+}
+```
+
 ### Claude Desktop / any client with `mcpServers` config
 
 ```json
