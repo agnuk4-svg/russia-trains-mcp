@@ -158,3 +158,22 @@ refund too. Remote MCP, no auth."
 
 
 **Tools:** `search_trains` (schedule/prices/seats + buy links), `get_car_scheme` (wagon layout / free place numbers).
+
+### punkpeye/awesome-remote-mcp-servers — ✅ PR #8615 OPEN (2026-12-15)
+CI labels endpoint-ok + has-connector green; awaiting maintainer review.
+https://github.com/punkpeye/awesome-remote-mcp-servers/pull/8615
+
+### punkpeye/awesome-mcp-servers (main list, 99k★) — ❌ not applicable
+CONTRIBUTING: remote-only servers are redirected to awesome-remote (done above).
+
+### yzfly/Awesome-MCP-ZH (7.9k★, zh) — 🚧 PR ready (2026-12-16)
+Entry inserted in «🌍 地理位置与出行» table; fork agnuk4-svg/Awesome-MCP-ZH,
+branch add-tiketix-russia-trains pushed. Open PR via prefilled link
+(pr_links.txt) — fine-grained tokens cannot open PRs upstream.
+
+### TensorBlock/awesome-mcp-servers — 🚧 PR ready (2026-12-16)
+Entry in docs/travel--transportation.md; fork agnuk4-svg/awesome-mcp-servers,
+branch add-tiketix-russia-trains pushed. Same prefilled-link procedure.
+After merge their agent may open a badge PR into this repo — merge it.
+
+### mcpservers.org — id 30000 under review since 2026-12-14 (notify yuppi@inbox.ru)
