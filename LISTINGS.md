@@ -182,7 +182,7 @@ After merge their agent may open a badge PR into this repo — merge it.
 https://modelscope.cn/mcp/servers/tiketix/russia-trains
 - 自定义创建 (GitHub-автопарсинг требует STDIO-конфиг — не наш путь).
 - 托管类型: 仅本地可用 (их «可托管部署» = они деплоят код у себя; наш remote).
-  Следствие: бейдж Local, 工具测试 может не показывать tools — это их ограничение.
+  工具测试 ПОДТВЕРЖДЁН: все 5 инструментов подтягиваются live через streamable-http.
 - Streamable HTTP конфиг: {"mcpServers":{"russia-trains":{"type":"streamable_http","url":"https://tiketix.ru/mcp"}}}
 - Категории: 搜索工具+位置服务; теги: 出行交通 火车票 RZD 俄罗斯 购票.
 - Аккаунт: @tiketix (создан сегодня через GitHub; привязать email в профиле!).
