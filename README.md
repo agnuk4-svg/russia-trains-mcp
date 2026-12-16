@@ -7,7 +7,7 @@
 - **HTML hint:** every page on tiketix.ru carries `<link rel="mcp-server" href="https://tiketix.ru/.well-known/mcp/server.json">`
 - **Data:** real-time RZD schedule & tariffs via the official UFS partner API
 - **Official MCP Registry:** [`ru.tiketix/russia-trains`](https://registry.modelcontextprotocol.io/v0/servers?search=tiketix) (registry entry `1.4.1`, domain-verified)
-- **Try it online:** [MCP Inspector against our endpoint](https://glama.ai/mcp/inspector) — paste `https://tiketix.ru/mcp`, no install. Glama connector listing: *coming soon*
+- **Try it online:** open our [Glama connector](https://glama.ai/mcp/connectors/ru.tiketix/russia-trains) and hit **Inspect**, or paste `https://tiketix.ru/mcp` into [MCP Inspector](https://glama.ai/mcp/inspector) — no install, no auth
 
 ### Where to find us
 
@@ -68,7 +68,7 @@ Each train's `buy_url` opens the booking page with **that train's seat map
 already expanded** (`&train=` deep link) — one click from the answer to
 choosing seats. The route-level `booking.buy_url` shows all trains.
 
-Any Russian railway city is supported. Pass a Russian name (case/inflection tolerant: «из Казани», «в Сочи», «спб») or a UFS city slug (`moskva`, `sankt-peterburg`). City names are accepted in many languages: English (Moscow), German (Moskau), French (Moscou), Spanish/Portuguese (Moscova), Turkish (Moskova), Japanese (モスクワ), Chinese (莫斯科), Korean (모스크바), Russian.
+Any station in the UFS network works — **14 900+ stations**, resolved natively. Pass a Russian name (case/inflection tolerant: «из Казани», «в Сочи», «спб»), an English transliteration (`Tolyatti`, `Ussuriysk`, `Khimki` — we use the same transliteration table as RZD/UFS), or a UFS slug (`moskva`, `sankt-peterburg`). Names are also accepted in German (Moskau), French (Moscou), Spanish/Portuguese (Moscova), Turkish (Moskova), Japanese (モスクワ), Chinese (莫斯科), Korean (모스크바). Stations without direct service get a clear error naming both endpoints.
 
 ### `book_train`
 
@@ -238,7 +238,7 @@ data, and the user keeps full control of the purchase.
 ## Files in this repo
 
 - `client_test.py` — stdlib-only smoke/client script (positional args or `--from/--to/--date/--json`)
-- `schema.json` — JSON Schema for all four tools (inputs + booking output)
+- `schema.json` — JSON Schema for all five tools (inputs + booking output)
 - `server.json` — registry manifest (`npx @modelcontextprotocol/server-mcp-publisher`)
 - `LICENSE` — MIT (code/examples in this repo)
 
