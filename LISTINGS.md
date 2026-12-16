@@ -177,3 +177,13 @@ branch add-tiketix-russia-trains pushed. Same prefilled-link procedure.
 After merge their agent may open a badge PR into this repo — merge it.
 
 ### mcpservers.org — id 30000 under review since 2026-12-14 (notify yuppi@inbox.ru)
+
+### ModelScope MCP广场 (modelscope.cn/mcp) — ✅ LIVE 2026-12-16
+https://modelscope.cn/mcp/servers/tiketix/russia-trains
+- 自定义创建 (GitHub-автопарсинг требует STDIO-конфиг — не наш путь).
+- 托管类型: 仅本地可用 (их «可托管部署» = они деплоят код у себя; наш remote).
+  Следствие: бейдж Local, 工具测试 может не показывать tools — это их ограничение.
+- Streamable HTTP конфиг: {"mcpServers":{"russia-trains":{"type":"streamable_http","url":"https://tiketix.ru/mcp"}}}
+- Категории: 搜索工具+位置服务; теги: 出行交通 火车票 RZD 俄罗斯 购票.
+- Аккаунт: @tiketix (создан сегодня через GitHub; привязать email в профиле!).
+- README: добавлен канонический mcpServers-блок (d2fa510) — парсеры каталогов его берут.
