@@ -1,4 +1,6 @@
 # russia-trains — MCP server for Russian railway tickets
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-agnuk4-svg-russia-trains-mcp-389bd5e6/badge.svg)](https://www.tensorblock.co/mcp/servers/github-agnuk4-svg-russia-trains-mcp-389bd5e6)
+
 
 **Live remote MCP server** that lets AI agents search Russian trains and **buy real tickets**: schedule, prices, car classes, free-seat counts, seat maps — booking and payment (card + SBP QR) end-to-end via [TiketiX](https://tiketix.ru) and the official RZD/UFS partner rails.
 
