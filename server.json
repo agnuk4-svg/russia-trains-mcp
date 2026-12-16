@@ -2,13 +2,13 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ru.tiketix/russia-trains",
   "title": "Russia Trains (RZD) — search, seats & booking",
-  "description": "Russian trains: search schedules, prices, seat maps, real booking with payment link & SBP QR.",
+  "description": "Russian trains for agents: schedules, prices, seat maps, booking, SBP QR, refunds. 14900+ stations",
   "websiteUrl": "https://tiketix.ru",
   "repository": {
     "url": "https://github.com/agnuk4-svg/russia-trains-mcp",
     "source": "github"
   },
-  "version": "1.4.1",
+  "version": "1.5.0",
   "remotes": [
     {
       "type": "streamable-http",
